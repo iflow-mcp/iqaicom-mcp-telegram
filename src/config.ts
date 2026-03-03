@@ -40,10 +40,12 @@ function parseCommaSeparatedStrings(val: string): string[] {
 }
 
 const envSchema = z.object({
-	// Required
+	// Required for full functionality, optional for tool listing
 	TELEGRAM_BOT_TOKEN: z
 		.string()
-		.min(1, "TELEGRAM_BOT_TOKEN environment variable must be set"),
+		.min(1, "TELEGRAM_BOT_TOKEN environment variable must be set")
+		.optional()
+		.default("test_token_for_tool_listing_only"),
 
 	// Sampling control
 	SAMPLING_ENABLED: z.coerce.boolean().default(true),

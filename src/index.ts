@@ -42,29 +42,29 @@ function setupSessionEventHandlers(server: FastMCP): SamplingHandler | null {
 	let samplingHandler: SamplingHandler | null = null;
 
 	server.on("connect", (event) => {
-		console.log("🔌 Client connected:", event.session);
+		console.error("🔌 Client connected:", event.session);
 
 		if (samplingConfig.enabled) {
 			if (!samplingHandler) {
 				initializeSamplingHandler(event.session)
 					.then((handler) => {
 						samplingHandler = handler;
-						console.log("✅ Telegram sampling handler initialized");
+						console.error("✅ Telegram sampling handler initialized");
 					})
 					.catch((error) => {
 						console.error("❌ Failed to initialize sampling handler:", error);
 					});
 			} else {
 				samplingHandler.updateSession(event.session);
-				console.log("🔄 Session updated for existing sampling handler");
+				console.error("🔄 Session updated for existing sampling handler");
 			}
 		} else {
-			console.log("ℹ️  Sampling is disabled via SAMPLING_ENABLED=false");
+			console.error("ℹ️  Sampling is disabled via SAMPLING_ENABLED=false");
 		}
 	});
 
 	server.on("disconnect", (event) => {
-		console.log("🔌 Client disconnected:", event.session);
+		console.error("🔌 Client disconnected:", event.session);
 	});
 
 	return samplingHandler;
@@ -76,28 +76,28 @@ async function initializeSamplingHandler(
 	const handler = new SamplingHandler(session);
 
 	await handler.start();
-	console.log("🤖 Telegram bot started for AI sampling");
+	console.error("🤖 Telegram bot started for AI sampling");
 
 	return handler;
 }
 
 function setupGracefulShutdown(samplingHandler: SamplingHandler | null): void {
 	const shutdown = async (signal: string) => {
-		console.log(
+		console.error(
 			`\n🛑 Received ${signal}, shutting down Telegram MCP Server...`,
 		);
 
 		if (samplingHandler && samplingConfig.enabled) {
 			try {
 				await samplingHandler.stop();
-				console.log("✅ Telegram bot stopped gracefully");
+				console.error("✅ Telegram bot stopped gracefully");
 			} catch (error) {
 				console.error("❌ Error stopping Telegram bot:", error);
 			}
 		} else if (samplingConfig.enabled) {
-			console.log("ℹ️  No Telegram bot to stop (not initialized yet)");
+			console.error("ℹ️  No Telegram bot to stop (not initialized yet)");
 		} else {
-			console.log("ℹ️  No Telegram bot to stop (sampling was disabled)");
+			console.error("ℹ️  No Telegram bot to stop (sampling was disabled)");
 		}
 
 		process.exit(0);
@@ -108,18 +108,18 @@ function setupGracefulShutdown(samplingHandler: SamplingHandler | null): void {
 }
 
 function logStartupInfo(): void {
-	console.log("✅ Telegram MCP Server started successfully over stdio");
-	console.log("📡 Ready to accept MCP client connections");
-	console.log(`🛠️  Available tools: ${AVAILABLE_TOOLS.join(", ")}`);
+	console.error("✅ Telegram MCP Server started successfully over stdio");
+	console.error("📡 Ready to accept MCP client connections");
+	console.error(`🛠️  Available tools: ${AVAILABLE_TOOLS.join(", ")}`);
 
 	if (samplingConfig.enabled) {
-		console.log(
+		console.error(
 			"🤖 Telegram bot will start when first client connects for AI sampling",
 		);
-		console.log("💡 Make sure TELEGRAM_BOT_TOKEN environment variable is set");
+		console.error("💡 Make sure TELEGRAM_BOT_TOKEN environment variable is set");
 	} else {
-		console.log("⚠️  AI sampling is disabled (SAMPLING_ENABLED=false)");
-		console.log("💡 Only core MCP tools will be available");
+		console.error("⚠️  AI sampling is disabled (SAMPLING_ENABLED=false)");
+		console.error("💡 Only core MCP tools will be available");
 	}
 }
 
@@ -128,7 +128,7 @@ function logStartupInfo(): void {
 // =============================================================================
 
 async function main(): Promise<void> {
-	console.log("🚀 Initializing Telegram MCP Server...");
+	console.error("🚀 Initializing Telegram MCP Server...");
 
 	// Create and configure server
 	const server = new FastMCP({
